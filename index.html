@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Colonel Blotto — 20 Troops</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top left, #0f172a, #1e3a8a 50%, #111827);
+      color: #f9fafb;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      padding: 32px 16px;
+      box-sizing: border-box;
+    }
+    .card {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 28px;
+      max-width: 720px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+      animation: fadeIn 0.6s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity:0; transform: translateY(20px);}
+      to { opacity:1; transform: none;}
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      font-size: 15px;
+      opacity: 0.85;
+      margin-bottom: 20px;
+    }
+    .intro {
+      background: rgba(0,0,0,0.25);
+      padding: 16px 20px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .battlefields {
+      display: flex;
+      justify-content: space-around;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .field {
+      background: rgba(0,0,0,0.35);
+      padding: 16px;
+      border-radius: 14px;
+      flex: 1 1 160px;
+      box-shadow: inset 0 0 12px rgba(0,0,0,0.4);
+    }
+    .field p { margin: 0 0 10px; font-weight: 600; }
+    input[type=number] {
+      width: 80px;
+      padding: 8px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #aaa;
+      text-align: center;
+    }
+    button {
+      margin-top: 16px;
+      padding: 12px 22px;
+      font-size: 17px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: linear-gradient(120deg, #3b82f6, #06b6d4);
+      color: white;
+      font-weight: 600;
+      transition: transform .1s ease, filter .2s ease, box-shadow .2s ease;
+      box-shadow: 0 6px 18px rgba(37,99,235,.4);
+    }
+    button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .log {
+      margin-top: 20px;
+      background: rgba(0,0,0,0.4);
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 15px;
+      text-align: left;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Colonel Blotto</h1>
+    <p class="subtitle">Allocate <strong>20 troops</strong> across <strong>3 battlefields</strong>. Win more fields to win the round!</p>
+
+    <div class="intro">
+      <p><strong>Rules:</strong></p>
+      <ul>
+        <li>You and the computer each have <strong>20 troops</strong>.</li>
+        <li>Distribute them across <strong>3 battlefields</strong>.</li>
+        <li>On each battlefield:
+          <ul>
+            <li>If your troops > computer’s → You win that battlefield (1 point).</li>
+            <li>If computer’s troops > yours → Computer wins (1 point).</li>
+            <li>If equal → No points awarded.</li>
+          </ul>
+        </li>
+        <li>The player with the most points across 3 battlefields wins the round.</li>
+      </ul>
+    </div>
+
+    <div class="battlefields">
+      <div class="field">
+        <p>Battlefield 1</p>
+        <input id="f1" type="number" min="0" max="20" value="0">
+      </div>
+      <div class="field">
+        <p>Battlefield 2</p>
+        <input id="f2" type="number" min="0" max="20" value="0">
+      </div>
+      <div class="field">
+        <p>Battlefield 3</p>
+        <input id="f3" type="number" min="0" max="20" value="0">
+      </div>
+    </div>
+
+    <button onclick="play()">Deploy Troops</button>
+    <div class="log" id="log">Enter your distribution and press <em>Deploy</em>.</div>
+  </div>
+
+  <script>
+    const logEl = document.getElementById('log');
+    const TOTAL_TROOPS = 20;
+
+    function play() {
+      const p1 = parseInt(document.getElementById('f1').value, 10) || 0;
+      const p2 = parseInt(document.getElementById('f2').value, 10) || 0;
+      const p3 = parseInt(document.getElementById('f3').value, 10) || 0;
+      const total = p1 + p2 + p3;
+
+      if (total !== TOTAL_TROOPS) {
+        logEl.innerHTML = `<span style="color:#f87171">⚠️ You must allocate exactly ${TOTAL_TROOPS} troops. Currently: ${total}</span>`;
+        return;
+      }
+
+      // Computer allocation: random but sums to 20
+      let c1 = Math.floor(Math.random() * (TOTAL_TROOPS + 1));
+      let c2 = Math.floor(Math.random() * (TOTAL_TROOPS - c1 + 1));
+      let c3 = TOTAL_TROOPS - c1 - c2;
+
+      let results = [];
+      let playerScore = 0;
+      let compScore = 0;
+
+      [[p1,c1],[p2,c2],[p3,c3]].forEach((pair,i) => {
+        const [p,c] = pair;
+        if (p > c) { playerScore++; results.push(`Field ${i+1}: ✅ You win (${p} vs ${c})`); }
+        else if (c > p) { compScore++; results.push(`Field ${i+1}: ❌ Computer wins (${p} vs ${c})`); }
+        else { results.push(`Field ${i+1}: ⚖️ Tie (${p} vs ${c})`); }
+      });
+
+      let winner = playerScore > compScore ? "🎉 You win this round!" :
+                   compScore > playerScore ? "🤖 Computer wins this round!" :
+                   "It's a tie!";
+
+      logEl.innerHTML = `
+        <strong>Results:</strong><br>
+        ${results.join("<br>")}
+        <br><br>
+        Final Score → You: ${playerScore} | Computer: ${compScore}<br>
+        <strong>${winner}</strong><br><br>
+        <em>Computer allocation:</em> [${c1}, ${c2}, ${c3}]
+      `;
+    }
+  </script>
+</body>
+</html>
